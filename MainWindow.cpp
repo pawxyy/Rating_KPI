@@ -1,17 +1,19 @@
-//
-// Created by tomat on 12/8/2026.
-//
+
 
 #include "MainWindow.h"
 
+#include <QApplication>
 #include <QVBoxLayout>
 #include <QLabel>
 #include <QPushButton>
+#include <QLineEdit>
 
 MainWindow::MainWindow(QWidget *parent) {
 
     QVBoxLayout *column = new QVBoxLayout();
     QHBoxLayout *headerLayout = new QHBoxLayout();
+    subjectsListLayout = new QVBoxLayout();
+    extraListLayout = new QVBoxLayout();
     QLabel *title = new QLabel("Subjects");
     QLabel *title_sub = new QLabel("Dob bali");
     QLabel *rating_main = new QLabel("Rating");
@@ -51,8 +53,24 @@ MainWindow::MainWindow(QWidget *parent) {
 
     column->addLayout(headerLayout);
     column->addLayout(row);
+    column->addLayout(subjectsListLayout);
+    column->addLayout(extraListLayout);
     column->addStretch();
 
+    connect(add, &QPushButton::clicked, this, &MainWindow::addSubjectRow);
+    connect(add_sub, &QPushButton::clicked, this, &MainWindow::addExtraRow);
+    connect(del, &QPushButton::clicked, this, &MainWindow::delSubjectRow);
+    connect(del_sub, &QPushButton::clicked, this, &MainWindow::delExtraRow);
     mainLayout->addLayout(column);
 
 }
+
+
+void MainWindow::addSubjectRow() {
+    subjectsListLayout -> addWidget(new QLineEdit("Новый предмет"));
+}
+void MainWindow::addExtraRow() {
+    extraListLayout->addWidget(new QLineEdit("Доп. баллы"));
+}
+void MainWindow::delSubjectRow() {}
+void MainWindow::delExtraRow() {}

@@ -5,6 +5,7 @@
 #ifndef RAITING_KPI_MAINWINDOW_H
 #define RAITING_KPI_MAINWINDOW_H
 #include <qcoreapplication.h>
+#include <QVBoxLayout>
 #include <QWidget>
 
 
@@ -13,6 +14,14 @@ class MainWindow: public QWidget {
 
 public:
     explicit MainWindow(QWidget *parent = nullptr);
+
+private:
+    void addSubjectRow();
+    void delSubjectRow();
+    void addExtraRow();
+    void delExtraRow();
+    QVBoxLayout *subjectsListLayout;
+    QVBoxLayout *extraListLayout;
 };
 
 
