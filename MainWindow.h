@@ -20,8 +20,10 @@ private:
     void delSubjectRow();
     void addExtraRow();
     void delExtraRow();
-    QVBoxLayout *subjectsListLayout;
-    QVBoxLayout *extraListLayout;
+    QVBoxLayout *subjectsListLayout; // ? предмет
+    QVBoxLayout *extraListLayout; // ! название доп баллов
+    QVBoxLayout *RatingListLayout; // ? рейтинг по предмету
+    QVBoxLayout *extraRatingLayout; // ! доп балы
 };
 
 
