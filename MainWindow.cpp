@@ -1,5 +1,3 @@
-
-
 #include "MainWindow.h"
 
 #include <QApplication>
@@ -48,15 +46,95 @@ MainWindow::MainWindow(QWidget *parent) {
     QPushButton *calcBut = new QPushButton("Рассчитать");
     calcBut->setFixedWidth(200);
     calcBut->setFixedHeight(100);
-    calcBut->setStyleSheet("background-color: #26B84F; color: black;");
+    calcBut->setStyleSheet("QPushButton{"
+    "background-color: #26B84F;"
+    "color: black;"
+    "border: none;"
+    "border-radius: 12px;"
+    "font-size: 18px;"
+    "font-weight: bold;"
+    "}"
+    "QPushButton:hover{"
+    "background-color: #219E44;"
+    "}"
+    "QPushButton:pressed{"
+    "background-color: #1B8238;"
+    "}");
 
-    add->setStyleSheet("background-color: #67DD0C; color: black;");
-    del->setStyleSheet("background-color: #FF499E; color: black;");
+    calcBut->setCursor(Qt::PointingHandCursor);
+
+    add->setStyleSheet("QPushButton{"
+    "background-color: #67DD0C;"
+    "color: black;"
+    "border: none;"
+    "border-radius: 6px;"
+    "font-size: 16px;"
+    "font-weight: bold;"
+    "}"
+    "QPushButton:hover{"
+    "background-color: #58BD0A;"
+    "}"
+    "QPushButton:pressed{"
+    "background-color: #469608;"
+    "}");
+
+    add->setCursor(Qt::PointingHandCursor);
+
+
+    del->setStyleSheet("QPushButton{"
+    "background-color: #FF499E;"
+    "color: black;"
+    "border: none;"
+    "border-radius: 6px;"
+    "font-size: 16px;"
+    "font-weight: bold;"
+    "}"
+    "QPushButton:hover{"
+    "background-color: #E03E8A;"
+    "}"
+    "QPushButton:pressed{"
+    "background-color: #BD3273;"
+    "}");
+
+    del->setCursor(Qt::PointingHandCursor);
+
+
     QPushButton *add_sub = new QPushButton("+");
     QPushButton *del_sub = new QPushButton("-");
 
-    add_sub->setStyleSheet("background-color: #49B6FF; color: black;");
-    del_sub->setStyleSheet("background-color: #d264b6; color: black;");
+    add_sub->setStyleSheet("QPushButton{"
+    "background-color: #49B6FF;"
+    "color: black;"
+    "border: none;"
+    "border-radius: 6px;"
+    "font-size: 16px;"
+    "font-weight: bold;"
+    "}"
+    "QPushButton:hover{"
+    "background-color: #3CA1E6;"
+    "}"
+    "QPushButton:pressed{"
+    "background-color: #2E87C4;"
+    "}");
+
+    add_sub->setCursor(Qt::PointingHandCursor);
+
+    del_sub->setStyleSheet("QPushButton{"
+    "background-color: #d264b6;"
+    "color: black;"
+    "border: none;"
+    "border-radius: 6px;"
+    "font-size: 16px;"
+    "font-weight: bold;"
+    "}"
+    "QPushButton:hover{"
+    "background-color: #BA55A0;"
+    "}"
+    "QPushButton:pressed{"
+    "background-color: #9E4688;"
+    "}");
+
+    del_sub->setCursor(Qt::PointingHandCursor);
 
     headerLayout->addWidget(title);
     headerLayout->addWidget(rating_main);
