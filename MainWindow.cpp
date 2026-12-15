@@ -5,28 +5,22 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QLineEdit>
+#include <QScrollArea>
 
 MainWindow::MainWindow(QWidget *parent) {
     QVBoxLayout *column = new QVBoxLayout();
     QHBoxLayout *columnsLayouts = new QHBoxLayout();
     QHBoxLayout *headerLayout = new QHBoxLayout();
-    subjectsListLayout = new QVBoxLayout();
-    extraListLayout = new QVBoxLayout();
-    QVBoxLayout *leftColumn = new QVBoxLayout();
-    leftColumn->addLayout(subjectsListLayout);
-    leftColumn->addStretch();
-
-    QVBoxLayout *rightColumn = new QVBoxLayout();
-    rightColumn->addLayout(extraListLayout);
-    rightColumn->addStretch();
-
-    columnsLayouts->addLayout(leftColumn, 1);
-    columnsLayouts->addLayout(rightColumn, 1);
 
     QLabel *title = new QLabel("Предметы");
+    title->setFixedHeight(40);
     QLabel *title_sub = new QLabel("Доп. баллы");
+    title_sub->setFixedHeight(40);
     QLabel *rating_main = new QLabel("Рейтинг");
+    rating_main->setFixedHeight(40);
     QLabel *rating_sub = new QLabel("Баллы");
+    rating_sub->setFixedHeight(40);
+
 
     QFont font = title->font();
     font.setBold(true);
@@ -136,6 +130,29 @@ MainWindow::MainWindow(QWidget *parent) {
 
     del_sub->setCursor(Qt::PointingHandCursor);
 
+    // скрол
+    QScrollArea *subjectsScroll = new QScrollArea();
+    subjectsScroll->setWidgetResizable(true);
+
+    QWidget *subjectsContainer = new QWidget();
+    subjectsListLayout = new QVBoxLayout(subjectsContainer);
+    subjectsListLayout->setAlignment(Qt::AlignTop);
+    subjectsScroll->setWidget(subjectsContainer);
+    subjectsScroll->setMaximumHeight(320);
+    columnsLayouts->addWidget(subjectsScroll, 1);
+    ///
+    ///
+    QScrollArea *extraScroll = new QScrollArea();
+    extraScroll->setWidgetResizable(true);
+    QWidget *extraContainer = new QWidget();
+    extraListLayout = new QVBoxLayout(extraContainer);
+    extraListLayout->setAlignment(Qt::AlignTop);
+    extraScroll->setWidget(extraContainer);
+    extraScroll->setMaximumHeight(320);
+    columnsLayouts->addWidget(extraScroll, 1);
+
+
+
     headerLayout->addWidget(title);
     headerLayout->addWidget(rating_main);
     headerLayout->addWidget(title_sub);
@@ -153,6 +170,7 @@ MainWindow::MainWindow(QWidget *parent) {
     column->addLayout(headerLayout);
     column->addLayout(row);
     column->addLayout(columnsLayouts);
+    column->addStretch();
     column->addLayout(bottomRow);
 
     connect(add, &QPushButton::clicked, this, &MainWindow::addSubjectRow);
