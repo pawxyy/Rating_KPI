@@ -7,17 +7,25 @@
 #include <QLineEdit>
 #include <QPushButton>
 #include <QScrollArea>
+#include <QRegularExpression>
+#include <QRegularExpressionValidator>
 
 MainWindow::MainWindow(QWidget *parent) {
     QVBoxLayout *column = new QVBoxLayout();
     QHBoxLayout *columnsLayouts = new QHBoxLayout();
     QHBoxLayout *headerLayout = new QHBoxLayout();
 
-    QLabel *title = new QLabel("Дисциплины");
+    QLabel *title = new QLabel("Дисципліни");
     title->setFixedHeight(40);
-    QLabel *title_sub = new QLabel("Дополнительные баллы");
+
+    QLabel *title_sub = new QLabel("Додаткові бали");
     title_sub->setFixedHeight(40);
 
+    Results = new QLabel("Результат:");
+    QFont font_results = Results->font();
+    font_results.setBold(true);
+    font_results.setPointSize(20);
+    Results->setFont(font_results);
 
     QFont font = title->font();
     font.setBold(true);
@@ -31,7 +39,8 @@ MainWindow::MainWindow(QWidget *parent) {
     QPushButton *add = new QPushButton("+");
 
     QHBoxLayout *bottomRow = new QHBoxLayout();
-    QPushButton *calcBut = new QPushButton("Рассчитать");
+    QPushButton *calcBut = new QPushButton("Розрахувати");
+
     calcBut->setFixedWidth(200);
     calcBut->setFixedHeight(100);
     calcBut->setStyleSheet("QPushButton{"
@@ -87,6 +96,8 @@ MainWindow::MainWindow(QWidget *parent) {
 
     add_sub->setCursor(Qt::PointingHandCursor);
 
+
+
     // скрол
     QScrollArea *subjectsScroll = new QScrollArea();
     subjectsScroll->setWidgetResizable(true);
@@ -123,6 +134,8 @@ MainWindow::MainWindow(QWidget *parent) {
     column->addLayout(row);
     column->addLayout(columnsLayouts);
     column->addStretch();
+    column->addWidget(Results, 0, Qt::AlignCenter);
+    column->addSpacing(20);
     column->addLayout(bottomRow);
 
     connect(add, &QPushButton::clicked, this, &MainWindow::addSubjectRow);
@@ -137,14 +150,16 @@ void MainWindow::addSubjectRow() {
     rowLayout->setContentsMargins(0,0,0,0);
 
     auto *subjectsListText = new QLineEdit();
-    subjectsListText->setPlaceholderText("Новый предмет");
+    subjectsListText->setPlaceholderText("Назва дисципліни");
     subjectsListText->setFixedSize(250,30);
 
     subjectsListLayout -> addWidget(subjectsListText);
 
-    auto *RatingListText = new QLineEdit();
-    RatingListText->setPlaceholderText("Балл");
-    RatingListText->setFixedSize(115, 30);
+    auto *Rating = new QLineEdit(this);
+    QRegularExpression rx(R"(^(100([.,]0{1,2})?|\d{1,2}([.,]\d{1,2})?)$)");
+    Rating->setPlaceholderText("Бал (0-100)");
+    Rating->setValidator(new QRegularExpressionValidator(rx, Rating));
+    Rating->setFixedSize(115, 30);
 
     auto *DelRowButton = new QPushButton("×");
     DelRowButton->setFixedSize(22,22);
@@ -160,7 +175,7 @@ void MainWindow::addSubjectRow() {
 
     rowLayout->addWidget(DelRowButton);
     rowLayout->addWidget(subjectsListText);
-    rowLayout->addWidget(RatingListText);
+    rowLayout->addWidget(Rating);
     rowLayout->setSpacing(12);
     rowLayout->addStretch();
 
@@ -174,13 +189,15 @@ void MainWindow::addExtraRow() {
     rowLayout->setContentsMargins(0,0,0,0);
 
     auto *extraListText = new QLineEdit();
-    extraListText->setPlaceholderText("Активность");
+    extraListText->setPlaceholderText("Активність");
     extraListText->setFixedSize(250,30);
     extraListLayout -> addWidget(extraListText);
 
-    auto *extraRatingText = new QLineEdit();
-    extraRatingText->setPlaceholderText("Баллы");
-    extraRatingText->setFixedSize(115, 30);
+    auto *Rating = new QLineEdit(this);
+    QRegularExpression rx(R"(^(100([.,]0{1,2})?|\d{1,2}([.,]\d{1,2})?)$)");
+    Rating->setPlaceholderText("Бал (0-100)");
+    Rating->setValidator(new QRegularExpressionValidator(rx, Rating));
+    Rating->setFixedSize(115, 30);
 
     auto *DelRowButton = new QPushButton("×");
     DelRowButton->setFixedSize(22,22);
@@ -196,7 +213,7 @@ void MainWindow::addExtraRow() {
 
     rowLayout->addWidget(DelRowButton);
     rowLayout->addWidget(extraListText);
-    rowLayout->addWidget(extraRatingText);
+    rowLayout->addWidget(Rating);
 
     rowLayout->setSpacing(12);
     rowLayout->addStretch();
