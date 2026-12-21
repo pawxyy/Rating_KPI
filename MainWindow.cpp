@@ -5,6 +5,7 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QLineEdit>
+#include <QPushButton>
 #include <QScrollArea>
 
 MainWindow::MainWindow(QWidget *parent) {
@@ -12,14 +13,10 @@ MainWindow::MainWindow(QWidget *parent) {
     QHBoxLayout *columnsLayouts = new QHBoxLayout();
     QHBoxLayout *headerLayout = new QHBoxLayout();
 
-    QLabel *title = new QLabel("Предметы");
+    QLabel *title = new QLabel("Дисциплины");
     title->setFixedHeight(40);
-    QLabel *title_sub = new QLabel("Доп. баллы");
+    QLabel *title_sub = new QLabel("Дополнительные баллы");
     title_sub->setFixedHeight(40);
-    QLabel *rating_main = new QLabel("Рейтинг");
-    rating_main->setFixedHeight(40);
-    QLabel *rating_sub = new QLabel("Баллы");
-    rating_sub->setFixedHeight(40);
 
 
     QFont font = title->font();
@@ -27,14 +24,11 @@ MainWindow::MainWindow(QWidget *parent) {
     font.setPointSize(20);
 
     title->setFont(font);
-    rating_main->setFont(font);
     title_sub->setFont(font);
-    rating_sub->setFont(font);
     QHBoxLayout *row = new QHBoxLayout();
     QVBoxLayout *mainLayout = new QVBoxLayout(this);
 
     QPushButton *add = new QPushButton("+");
-    QPushButton *del = new QPushButton("-");
 
     QHBoxLayout *bottomRow = new QHBoxLayout();
     QPushButton *calcBut = new QPushButton("Рассчитать");
@@ -74,27 +68,7 @@ MainWindow::MainWindow(QWidget *parent) {
 
     add->setCursor(Qt::PointingHandCursor);
 
-
-    del->setStyleSheet("QPushButton{"
-    "background-color: #FF499E;"
-    "color: black;"
-    "border: none;"
-    "border-radius: 6px;"
-    "font-size: 16px;"
-    "font-weight: bold;"
-    "}"
-    "QPushButton:hover{"
-    "background-color: #E03E8A;"
-    "}"
-    "QPushButton:pressed{"
-    "background-color: #BD3273;"
-    "}");
-
-    del->setCursor(Qt::PointingHandCursor);
-
-
     QPushButton *add_sub = new QPushButton("+");
-    QPushButton *del_sub = new QPushButton("-");
 
     add_sub->setStyleSheet("QPushButton{"
     "background-color: #49B6FF;"
@@ -112,23 +86,6 @@ MainWindow::MainWindow(QWidget *parent) {
     "}");
 
     add_sub->setCursor(Qt::PointingHandCursor);
-
-    del_sub->setStyleSheet("QPushButton{"
-    "background-color: #d264b6;"
-    "color: black;"
-    "border: none;"
-    "border-radius: 6px;"
-    "font-size: 16px;"
-    "font-weight: bold;"
-    "}"
-    "QPushButton:hover{"
-    "background-color: #BA55A0;"
-    "}"
-    "QPushButton:pressed{"
-    "background-color: #9E4688;"
-    "}");
-
-    del_sub->setCursor(Qt::PointingHandCursor);
 
     // скрол
     QScrollArea *subjectsScroll = new QScrollArea();
@@ -152,20 +109,15 @@ MainWindow::MainWindow(QWidget *parent) {
     columnsLayouts->addWidget(extraScroll, 1);
 
 
-
     headerLayout->addWidget(title);
-    headerLayout->addWidget(rating_main);
     headerLayout->addWidget(title_sub);
-    headerLayout->addWidget(rating_sub);
 
     bottomRow->addStretch();
     bottomRow->addWidget(calcBut);
     bottomRow->addStretch();
 
     row->addWidget(add);
-    row->addWidget(del);
     row->addWidget(add_sub);
-    row->addWidget(del_sub);
 
     column->addLayout(headerLayout);
     column->addLayout(row);
@@ -175,10 +127,7 @@ MainWindow::MainWindow(QWidget *parent) {
 
     connect(add, &QPushButton::clicked, this, &MainWindow::addSubjectRow);
     connect(add_sub, &QPushButton::clicked, this, &MainWindow::addExtraRow);
-    connect(del, &QPushButton::clicked, this, &MainWindow::delSubjectRow);
-    connect(del_sub, &QPushButton::clicked, this, &MainWindow::delExtraRow);
     mainLayout->addLayout(column);
-
 }
 
 
@@ -189,19 +138,29 @@ void MainWindow::addSubjectRow() {
 
     auto *subjectsListText = new QLineEdit();
     subjectsListText->setPlaceholderText("Новый предмет");
-    subjectsListText->setMaximumWidth(200);
-    subjectsListText->setFixedHeight(20);
+    subjectsListText->setFixedSize(250,30);
+
     subjectsListLayout -> addWidget(subjectsListText);
 
     auto *RatingListText = new QLineEdit();
-    RatingListText->setPlaceholderText("Рейтинговый балл");
-    RatingListText->setMaximumWidth(150);
-    RatingListText->setFixedHeight(20);
+    RatingListText->setPlaceholderText("Балл");
+    RatingListText->setFixedSize(115, 30);
 
+    auto *DelRowButton = new QPushButton("×");
+    DelRowButton->setFixedSize(22,22);
+    DelRowButton->setCursor(Qt::PointingHandCursor);
+    DelRowButton->setStyleSheet(
+        "QPushButton { background-color: #E5484D; color: black; border: none; border-radius: 4px; font-weight: bold; }"
+        "QPushButton:hover { background-color: #C93B40; }"
+    );
 
+    connect(DelRowButton, &QPushButton::clicked, rowWidget, [rowWidget]() {
+        rowWidget->deleteLater();
+    });
+
+    rowLayout->addWidget(DelRowButton);
     rowLayout->addWidget(subjectsListText);
     rowLayout->addWidget(RatingListText);
-
     rowLayout->setSpacing(12);
     rowLayout->addStretch();
 
@@ -216,15 +175,26 @@ void MainWindow::addExtraRow() {
 
     auto *extraListText = new QLineEdit();
     extraListText->setPlaceholderText("Активность");
-    extraListText->setMaximumWidth(150);
-    extraListText->setFixedHeight(20);
+    extraListText->setFixedSize(250,30);
     extraListLayout -> addWidget(extraListText);
 
     auto *extraRatingText = new QLineEdit();
     extraRatingText->setPlaceholderText("Баллы");
-    extraRatingText->setMaximumWidth(150);
-    extraRatingText->setFixedHeight(20);
+    extraRatingText->setFixedSize(115, 30);
 
+    auto *DelRowButton = new QPushButton("×");
+    DelRowButton->setFixedSize(22,22);
+    DelRowButton->setCursor(Qt::PointingHandCursor);
+    DelRowButton->setStyleSheet(
+        "QPushButton { background-color: #E5484D; color: black; border: none; border-radius: 4px; font-weight: bold; }"
+        "QPushButton:hover { background-color: #C93B40; }"
+    );
+
+    connect(DelRowButton, &QPushButton::clicked, rowWidget, [rowWidget]() {
+        rowWidget->deleteLater();
+    });
+
+    rowLayout->addWidget(DelRowButton);
     rowLayout->addWidget(extraListText);
     rowLayout->addWidget(extraRatingText);
 
@@ -233,5 +203,3 @@ void MainWindow::addExtraRow() {
 
     extraListLayout->addWidget(rowWidget);
 }
-void MainWindow::delSubjectRow() {}
-void MainWindow::delExtraRow() {}

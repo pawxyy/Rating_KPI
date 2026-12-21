@@ -18,8 +18,7 @@ private:
     void delExtraRow();
     QVBoxLayout *subjectsListLayout; // ? предмет
     QVBoxLayout *extraListLayout; // ! название доп баллов
-    QVBoxLayout *RatingListLayout; // ? рейтинг по предмету
-    QVBoxLayout *extraRatingLayout; // ! доп балы
+
 };
 
 
