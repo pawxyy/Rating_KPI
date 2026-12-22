@@ -22,7 +22,6 @@ MainWindow::MainWindow(QWidget *parent) {
     title_sub->setFixedHeight(40);
 
     Results = new QLabel("Результат:");
-    Results->setObjectName("score");
     QFont font_results = Results->font();
     font_results.setBold(true);
     font_results.setPointSize(20);
@@ -154,6 +153,7 @@ void MainWindow::addSubjectRow() {
     subjectsListLayout -> addWidget(subjectsListText);
 
     auto *Rating = new QLineEdit(this);
+    Rating->setObjectName("score");
     QRegularExpression rx(R"(^(100([.,]0{1,2})?|\d{1,2}([.,]\d{1,2})?)$)");
     Rating->setPlaceholderText("Бал (0-100)");
     Rating->setValidator(new QRegularExpressionValidator(rx, Rating));
@@ -192,6 +192,7 @@ void MainWindow::addExtraRow() {
     extraListLayout -> addWidget(extraListText);
 
     auto *Rating = new QLineEdit(this);
+    Rating->setObjectName("score");
     QRegularExpression rx(R"(^(100([.,]0{1,2})?|\d{1,2}([.,]\d{1,2})?)$)");
     Rating->setPlaceholderText("Бал (0-100)");
     Rating->setValidator(new QRegularExpressionValidator(rx, Rating));
@@ -220,17 +221,55 @@ void MainWindow::addExtraRow() {
 }
 
 void MainWindow::calculateRating() {
-    double sumRating = 0.0;
-    int countSubjets = subjectsListLayout->count();
+    double sumSubjects = 0.0;
+    int countSubjets = 0;
 
-    for (int i = 0; i < countSubjets; i++) {
+    for (int i = 0; i < subjectsListLayout->count(); i++) {
         QWidget *rowWidget = subjectsListLayout->itemAt(i)->widget();
         if (!rowWidget)
             continue;
         QLineEdit *edit = rowWidget->findChild<QLineEdit*>("score");
         if (!edit)
             continue;
+        QString text = edit->text().trimmed();
+        text.replace(",",".");
 
+        bool is_ok = false;
+        double value = text.toDouble(&is_ok);
+
+        if(is_ok) {
+            sumSubjects += value;
+            countSubjets++;
+        }
     }
 
+    double sumExtra = 0.0;
+
+    for (int i = 0; i < extraListLayout->count(); i++) {
+        QWidget *rowWidget = extraListLayout->itemAt(i)->widget();
+        if (!rowWidget)
+            continue;
+        QLineEdit *edit = rowWidget->findChild<QLineEdit*>("score");
+        if (!edit)
+            continue;
+        QString text = edit->text().trimmed();
+        text.replace(",",".");
+
+        bool is_ok = false;
+        double value = text.toDouble(&is_ok);
+
+        if(is_ok) {
+            sumExtra += value;
+        }
+    }
+
+    if (sumExtra > 100.00)
+        sumExtra = 100.00;
+    if (countSubjets == 0) {
+        Results->setText("Результат: введіть бали😡");
+        return;
+    }
+
+    double result = 0.95 * (sumSubjects/countSubjets) + 0.05 * sumExtra;
+    Results->setText("Результат: " + QString::number(result, 'f', 2));
 }
