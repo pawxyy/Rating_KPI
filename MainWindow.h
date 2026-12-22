@@ -14,9 +14,8 @@ public:
 
 private:
     void addSubjectRow();
-    void delSubjectRow();
     void addExtraRow();
-    void delExtraRow();
+    void calculateRating();
     QVBoxLayout *subjectsListLayout; // ? предмет
     QVBoxLayout *extraListLayout; // ! название доп баллов
     QLabel *Results;

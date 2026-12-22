@@ -22,6 +22,7 @@ MainWindow::MainWindow(QWidget *parent) {
     title_sub->setFixedHeight(40);
 
     Results = new QLabel("Результат:");
+    Results->setObjectName("score");
     QFont font_results = Results->font();
     font_results.setBold(true);
     font_results.setPointSize(20);
@@ -96,8 +97,6 @@ MainWindow::MainWindow(QWidget *parent) {
 
     add_sub->setCursor(Qt::PointingHandCursor);
 
-
-
     // скрол
     QScrollArea *subjectsScroll = new QScrollArea();
     subjectsScroll->setWidgetResizable(true);
@@ -106,7 +105,7 @@ MainWindow::MainWindow(QWidget *parent) {
     subjectsListLayout = new QVBoxLayout(subjectsContainer);
     subjectsListLayout->setAlignment(Qt::AlignTop);
     subjectsScroll->setWidget(subjectsContainer);
-    subjectsScroll->setMaximumHeight(320);
+    subjectsScroll->setMaximumHeight(400);
     columnsLayouts->addWidget(subjectsScroll, 1);
     ///
     ///
@@ -116,9 +115,8 @@ MainWindow::MainWindow(QWidget *parent) {
     extraListLayout = new QVBoxLayout(extraContainer);
     extraListLayout->setAlignment(Qt::AlignTop);
     extraScroll->setWidget(extraContainer);
-    extraScroll->setMaximumHeight(320);
+    extraScroll->setMaximumHeight(350);
     columnsLayouts->addWidget(extraScroll, 1);
-
 
     headerLayout->addWidget(title);
     headerLayout->addWidget(title_sub);
@@ -132,14 +130,14 @@ MainWindow::MainWindow(QWidget *parent) {
 
     column->addLayout(headerLayout);
     column->addLayout(row);
-    column->addLayout(columnsLayouts);
-    column->addStretch();
+    column->addLayout(columnsLayouts,1);
     column->addWidget(Results, 0, Qt::AlignCenter);
     column->addSpacing(20);
     column->addLayout(bottomRow);
 
     connect(add, &QPushButton::clicked, this, &MainWindow::addSubjectRow);
     connect(add_sub, &QPushButton::clicked, this, &MainWindow::addExtraRow);
+    connect(calcBut, &QPushButton::clicked, this, &MainWindow::calculateRating);
     mainLayout->addLayout(column);
 }
 
@@ -151,7 +149,7 @@ void MainWindow::addSubjectRow() {
 
     auto *subjectsListText = new QLineEdit();
     subjectsListText->setPlaceholderText("Назва дисципліни");
-    subjectsListText->setFixedSize(250,30);
+    subjectsListText->setFixedSize(230,30);
 
     subjectsListLayout -> addWidget(subjectsListText);
 
@@ -159,7 +157,7 @@ void MainWindow::addSubjectRow() {
     QRegularExpression rx(R"(^(100([.,]0{1,2})?|\d{1,2}([.,]\d{1,2})?)$)");
     Rating->setPlaceholderText("Бал (0-100)");
     Rating->setValidator(new QRegularExpressionValidator(rx, Rating));
-    Rating->setFixedSize(115, 30);
+    Rating->setFixedSize(75, 30);
 
     auto *DelRowButton = new QPushButton("×");
     DelRowButton->setFixedSize(22,22);
@@ -190,14 +188,14 @@ void MainWindow::addExtraRow() {
 
     auto *extraListText = new QLineEdit();
     extraListText->setPlaceholderText("Активність");
-    extraListText->setFixedSize(250,30);
+    extraListText->setFixedSize(230,30);
     extraListLayout -> addWidget(extraListText);
 
     auto *Rating = new QLineEdit(this);
     QRegularExpression rx(R"(^(100([.,]0{1,2})?|\d{1,2}([.,]\d{1,2})?)$)");
     Rating->setPlaceholderText("Бал (0-100)");
     Rating->setValidator(new QRegularExpressionValidator(rx, Rating));
-    Rating->setFixedSize(115, 30);
+    Rating->setFixedSize(75, 30);
 
     auto *DelRowButton = new QPushButton("×");
     DelRowButton->setFixedSize(22,22);
@@ -219,4 +217,20 @@ void MainWindow::addExtraRow() {
     rowLayout->addStretch();
 
     extraListLayout->addWidget(rowWidget);
+}
+
+void MainWindow::calculateRating() {
+    double sumRating = 0.0;
+    int countSubjets = subjectsListLayout->count();
+
+    for (int i = 0; i < countSubjets; i++) {
+        QWidget *rowWidget = subjectsListLayout->itemAt(i)->widget();
+        if (!rowWidget)
+            continue;
+        QLineEdit *edit = rowWidget->findChild<QLineEdit*>("score");
+        if (!edit)
+            continue;
+
+    }
+
 }
