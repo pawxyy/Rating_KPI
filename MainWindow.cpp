@@ -60,6 +60,14 @@ MainWindow::MainWindow(QWidget *parent) {
 
     calcBut->setCursor(Qt::PointingHandCursor);
 
+    QPushButton *tokenButton = new QPushButton("Взяти з сайту");
+    tokenButton->setFixedSize(200,60);
+    tokenButton->setStyleSheet(
+        "QPushButton{background-color: #14B8A6; color: black; border: none; border-radius: 12px; font-size: 18px; font-weight: bold;}"
+    "QPushButton:hover{background-color: #0D9488;}"
+    "QPushButton:pressed{background-color: #0F766E;}");
+    tokenButton->setCursor(Qt::PointingHandCursor);
+
     add->setStyleSheet("QPushButton{"
     "background-color: #67DD0C;"
     "color: black;"
@@ -120,8 +128,12 @@ MainWindow::MainWindow(QWidget *parent) {
     headerLayout->addWidget(title);
     headerLayout->addWidget(title_sub);
 
+    bottomRow->setSpacing(0);
     bottomRow->addStretch();
+    bottomRow->addSpacing(200+12);
     bottomRow->addWidget(calcBut);
+    bottomRow->addSpacing(12);
+    bottomRow->addWidget(tokenButton);
     bottomRow->addStretch();
 
     row->addWidget(add);
