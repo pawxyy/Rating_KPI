@@ -1,4 +1,5 @@
 #include "MainWindow.h"
+#include "MainWindow.h"
 
 #include <QApplication>
 #include <QVBoxLayout>
@@ -9,6 +10,7 @@
 #include <QScrollArea>
 #include <QRegularExpression>
 #include <QRegularExpressionValidator>
+#include <QDialog>
 
 MainWindow::MainWindow(QWidget *parent) {
     QVBoxLayout *column = new QVBoxLayout();
@@ -149,6 +151,7 @@ MainWindow::MainWindow(QWidget *parent) {
     connect(add, &QPushButton::clicked, this, &MainWindow::addSubjectRow);
     connect(add_sub, &QPushButton::clicked, this, &MainWindow::addExtraRow);
     connect(calcBut, &QPushButton::clicked, this, &MainWindow::calculateRating);
+    connect(tokenButton, &QPushButton::clicked, this, &MainWindow::openTokenWindow);
     mainLayout->addLayout(column);
 }
 
@@ -284,4 +287,35 @@ void MainWindow::calculateRating() {
 
     double result = 0.95 * (sumSubjects/countSubjets) + 0.05 * sumExtra;
     Results->setText("Результат: " + QString::number(result, 'f', 2));
+}
+
+void MainWindow::openTokenWindow() {
+    auto *popup = new QDialog(this);
+    popup->setWindowTitle("Token");
+    popup->setFixedSize(600,150);
+    popup->setAttribute(Qt::WA_DeleteOnClose);
+
+    auto layout = new QVBoxLayout(popup);
+    layout->setContentsMargins(20, 25, 20, 20);
+    layout->setSpacing(15);
+
+    auto *token = new QLineEdit();
+    token->setPlaceholderText("Вставте сюди токен з сайту");
+    token->setFixedSize(500,40);
+
+    auto *button = new QPushButton("Завантажити");
+    button->setFixedSize(160,40);
+    button->setStyleSheet(
+        "QPushButton{background-color: #14B8A6; color: black; border: none; border-radius: 12px; font-size: 18px; font-weight: bold;}"
+    "QPushButton:hover{background-color: #0D9488;}"
+    "QPushButton:pressed{background-color: #0F766E;}");
+    button->setCursor(Qt::PointingHandCursor);
+
+
+    layout->addWidget(token, 0, Qt::AlignHCenter);
+    layout->addStretch();
+    layout->addWidget(button, 0, Qt::AlignHCenter);
+
+
+    popup->show();
 }
