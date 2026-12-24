@@ -11,6 +11,7 @@ find_package(Qt6 COMPONENTS
         Core
         Gui
         Widgets
+        Network
         REQUIRED)
 
 add_executable(Raiting_KPI main.cpp MainWindow.cpp MainWindow.h resources.qrc app.rc)
@@ -18,6 +19,7 @@ target_link_libraries(Raiting_KPI
         Qt::Core
         Qt::Gui
         Qt::Widgets
+        Qt::Network
 )
 
 if (WIN32)

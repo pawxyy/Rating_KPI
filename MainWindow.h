@@ -17,6 +17,7 @@ private:
     void addExtraRow();
     void calculateRating();
     void openTokenWindow();
+    void tokenRequest(const QString &token);
     QVBoxLayout *subjectsListLayout; // ? предмет
     QVBoxLayout *extraListLayout; // ! название доп баллов
     QLabel *Results;

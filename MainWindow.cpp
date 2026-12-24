@@ -1,5 +1,4 @@
 #include "MainWindow.h"
-#include "MainWindow.h"
 
 #include <QApplication>
 #include <QVBoxLayout>
@@ -11,6 +10,13 @@
 #include <QRegularExpression>
 #include <QRegularExpressionValidator>
 #include <QDialog>
+#include <QNetworkAccessManager>
+#include <QNetworkRequest>
+#include <QNetworkReply>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonArray>
+
 
 MainWindow::MainWindow(QWidget *parent) {
     QVBoxLayout *column = new QVBoxLayout();
@@ -318,4 +324,13 @@ void MainWindow::openTokenWindow() {
 
 
     popup->show();
+}
+
+void MainWindow::tokenRequest(const QString &token) {
+    auto *manager = new QNetworkAccessManager(this);
+    QNetworkRequest request{QUrl("https://ecampus.kpi.ua/uk/module/vedomoststud")};
+    request.setRawHeader("RSC", "1");
+    request.setRawHeader("Cookie", QString("ecampus-token=%1").arg(token).toUtf8());
+
+    QNetworkReply *reply = manager->get(request);
 }
