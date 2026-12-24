@@ -4,6 +4,7 @@
 #include <QVBoxLayout>
 #include <QWidget>
 #include <QLabel>
+#include <QPushButton>
 
 
 class MainWindow: public QWidget {
@@ -17,7 +18,7 @@ private:
     void addExtraRow();
     void calculateRating();
     void openTokenWindow();
-    void tokenRequest(const QString &token);
+    void tokenRequest(const QString &token, QDialog *popup, QPushButton *button, QLabel *statusLabel);
     QVBoxLayout *subjectsListLayout; // ? предмет
     QVBoxLayout *extraListLayout; // ! название доп баллов
     QLabel *Results;

@@ -298,7 +298,7 @@ void MainWindow::calculateRating() {
 void MainWindow::openTokenWindow() {
     auto *popup = new QDialog(this);
     popup->setWindowTitle("Token");
-    popup->setFixedSize(600,150);
+    popup->setFixedSize(600,185);
     popup->setAttribute(Qt::WA_DeleteOnClose);
 
     auto layout = new QVBoxLayout(popup);
@@ -317,22 +317,30 @@ void MainWindow::openTokenWindow() {
     "QPushButton:pressed{background-color: #0F766E;}");
     button->setCursor(Qt::PointingHandCursor);
 
+    auto *statusLabel = new QLabel("");
+    statusLabel->setStyleSheet("color: #E5484D;");
 
+
+    layout->addWidget(statusLabel, 0, Qt::AlignHCenter);
     layout->addWidget(token, 0, Qt::AlignHCenter);
     layout->addStretch();
     layout->addWidget(button, 0, Qt::AlignHCenter);
 
-    connect(button, &QPushButton::clicked, popup, [this, popup, token]() {
+    connect(button, &QPushButton::clicked, popup, [this, popup, token, button, statusLabel]() {
         QString text = token->text().trimmed();
-        if (text.isEmpty())
+        if (text.isEmpty()) {
+            statusLabel->setText("Введіть токен");
             return;
-        tokenRequest(text);
-        popup->close();
+        }
+        button->setEnabled(false);
+        statusLabel->setText("Перевірка...");
+        tokenRequest(text, popup, button, statusLabel);
+
     });
     popup->show();
 }
 
-void MainWindow::tokenRequest(const QString &token) {
+void MainWindow::tokenRequest(const QString &token, QDialog *popup, QPushButton *button, QLabel *statusLabel) {
     QString cleanToken = token.trimmed();
     cleanToken.remove(QRegularExpression(R"([^\x21-\x7E])"));
 
@@ -352,7 +360,38 @@ void MainWindow::tokenRequest(const QString &token) {
         }
 
         QByteArray BArray = reply->readAll();
-        qDebug() << BArray.size() << BArray.contains("\"termResults\"");
+        QList<QByteArray> lines = BArray.split('\n');
+        for (const QByteArray & line : lines) {
+            if (line.contains("\"termResults\""))
+            {
+                int startIndex = line.indexOf('{');
+                int endIndex = line.lastIndexOf('}');
+
+                if (startIndex != -1 && endIndex != -1 && endIndex > startIndex) {
+                    QByteArray clearJson = line.mid(startIndex, endIndex - startIndex + 1);
+                    QJsonDocument document = QJsonDocument::fromJson(clearJson);
+                    if (document.isObject()) {
+                        QJsonObject object = document.object();
+                        QJsonObject termResults = object["termResults"].toObject();
+                        QJsonArray disciplines = termResults["disciplines"].toArray();
+                        for (const QJsonValue &val : disciplines) {
+                            QJsonObject item = val.toObject();
+                            QString name = item["name"].toString();
+
+                            if (item["mark"].isNull()) {
+                                qDebug() <<name << "оцінки з цього предмету ще нема";
+                            }
+                            else {
+                                qDebug()<< name << item["mark"].toDouble();
+                            }
+                        }
+
+                    }
+                }
+                break;
+            }
+        }
+
 
         reply->deleteLater();
         manager->deleteLater();
