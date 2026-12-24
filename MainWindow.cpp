@@ -322,15 +322,39 @@ void MainWindow::openTokenWindow() {
     layout->addStretch();
     layout->addWidget(button, 0, Qt::AlignHCenter);
 
-
+    connect(button, &QPushButton::clicked, popup, [this, popup, token]() {
+        QString text = token->text().trimmed();
+        if (text.isEmpty())
+            return;
+        tokenRequest(text);
+        popup->close();
+    });
     popup->show();
 }
 
 void MainWindow::tokenRequest(const QString &token) {
+    QString cleanToken = token.trimmed();
+    cleanToken.remove(QRegularExpression(R"([^\x21-\x7E])"));
+
     auto *manager = new QNetworkAccessManager(this);
-    QNetworkRequest request{QUrl("https://ecampus.kpi.ua/uk/module/vedomoststud")};
+    QNetworkRequest request{QUrl("https://ecampus.kpi.ua/uk/module/vedomoststud?_rsc")};
     request.setRawHeader("RSC", "1");
-    request.setRawHeader("Cookie", QString("ecampus-token=%1").arg(token).toUtf8());
+    request.setRawHeader("Cookie", QString("ecampus-token=%1").arg(cleanToken).toLatin1());
+    request.setRawHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:134.0) Gecko/20100101 Firefox/134.0");
 
     QNetworkReply *reply = manager->get(request);
+
+    connect(reply, &QNetworkReply::finished, this, [this, reply, manager]() {
+        qDebug() << reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+
+        if (reply->error() != QNetworkReply::NoError) {
+            qDebug() << reply->errorString();
+        }
+
+        QByteArray BArray = reply->readAll();
+        qDebug() << BArray.size() << BArray.contains("\"termResults\"");
+
+        reply->deleteLater();
+        manager->deleteLater();
+    });
 }
