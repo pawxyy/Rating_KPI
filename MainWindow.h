@@ -19,6 +19,7 @@ private:
     void calculateRating();
     void openTokenWindow();
     void tokenRequest(const QString &token, QDialog *popup, QPushButton *button, QLabel *statusLabel);
+    void addSubjectRowData(const QString &name, const QString &score);
     QVBoxLayout *subjectsListLayout; // ? предмет
     QVBoxLayout *extraListLayout; // ! название доп баллов
     QLabel *Results;

@@ -5,7 +5,6 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QLineEdit>
-#include <QPushButton>
 #include <QScrollArea>
 #include <QRegularExpression>
 #include <QRegularExpressionValidator>
@@ -163,43 +162,7 @@ MainWindow::MainWindow(QWidget *parent) {
 
 
 void MainWindow::addSubjectRow() {
-    auto *rowWidget = new QWidget();
-    auto *rowLayout = new QHBoxLayout(rowWidget);
-    rowLayout->setContentsMargins(0,0,0,0);
-
-    auto *subjectsListText = new QLineEdit();
-    subjectsListText->setPlaceholderText("Назва дисципліни");
-    subjectsListText->setFixedSize(230,30);
-
-    subjectsListLayout -> addWidget(subjectsListText);
-
-    auto *Rating = new QLineEdit(this);
-    Rating->setObjectName("score");
-    QRegularExpression rx(R"(^(100([.,]0{1,2})?|\d{1,2}([.,]\d{1,2})?)$)");
-    Rating->setPlaceholderText("Бал (0-100)");
-    Rating->setValidator(new QRegularExpressionValidator(rx, Rating));
-    Rating->setFixedSize(75, 30);
-
-    auto *DelRowButton = new QPushButton("×");
-    DelRowButton->setFixedSize(22,22);
-    DelRowButton->setCursor(Qt::PointingHandCursor);
-    DelRowButton->setStyleSheet(
-        "QPushButton { background-color: #E5484D; color: black; border: none; border-radius: 4px; font-weight: bold; }"
-        "QPushButton:hover { background-color: #C93B40; }"
-    );
-
-    connect(DelRowButton, &QPushButton::clicked, rowWidget, [rowWidget]() {
-        rowWidget->deleteLater();
-    });
-
-    rowLayout->addWidget(DelRowButton);
-    rowLayout->addWidget(subjectsListText);
-    rowLayout->addWidget(Rating);
-    rowLayout->setSpacing(12);
-    rowLayout->addStretch();
-
-    subjectsListLayout->addWidget(rowWidget);
-
+    addSubjectRowData("", "");
 }
 void MainWindow::addExtraRow() {
     auto *rowWidget = new QWidget();
@@ -213,7 +176,7 @@ void MainWindow::addExtraRow() {
     extraListLayout -> addWidget(extraListText);
 
     auto *Rating = new QLineEdit(this);
-    Rating->setObjectName("score");
+    Rating->setText("score");
     QRegularExpression rx(R"(^(100([.,]0{1,2})?|\d{1,2}([.,]\d{1,2})?)$)");
     Rating->setPlaceholderText("Бал (0-100)");
     Rating->setValidator(new QRegularExpressionValidator(rx, Rating));
@@ -341,18 +304,19 @@ void MainWindow::openTokenWindow() {
 }
 
 void MainWindow::tokenRequest(const QString &token, QDialog *popup, QPushButton *button, QLabel *statusLabel) {
+
     QString cleanToken = token.trimmed();
     cleanToken.remove(QRegularExpression(R"([^\x21-\x7E])"));
 
     auto *manager = new QNetworkAccessManager(this);
-    QNetworkRequest request{QUrl("https://ecampus.kpi.ua/uk/module/vedomoststud?_rsc")};
+    QNetworkRequest request{QUrl("https://ecampus.kpi.ua/en/module/vedomoststud?_rsc")};
     request.setRawHeader("RSC", "1");
-    request.setRawHeader("Cookie", QString("ecampus-token=%1").arg(cleanToken).toLatin1());
+    request.setRawHeader("Cookie", cleanToken.toLatin1());
     request.setRawHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:134.0) Gecko/20100101 Firefox/134.0");
 
     QNetworkReply *reply = manager->get(request);
 
-    connect(reply, &QNetworkReply::finished, this, [this, reply, manager]() {
+    connect(reply, &QNetworkReply::finished, this, [this, reply, manager, cleanToken]() {
         qDebug() << reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
 
         if (reply->error() != QNetworkReply::NoError) {
@@ -361,6 +325,9 @@ void MainWindow::tokenRequest(const QString &token, QDialog *popup, QPushButton 
 
         QByteArray BArray = reply->readAll();
         QList<QByteArray> lines = BArray.split('\n');
+        qDebug() << "Token len:" << cleanToken.length() << "Size:" << BArray.size() << "Has termResults:" << BArray.contains("\"termResults\"");
+        qDebug() << "Final URL:" << reply->url() << "Has login:" << BArray.contains("login");
+
         for (const QByteArray & line : lines) {
             if (line.contains("\"termResults\""))
             {
@@ -374,15 +341,20 @@ void MainWindow::tokenRequest(const QString &token, QDialog *popup, QPushButton 
                         QJsonObject object = document.object();
                         QJsonObject termResults = object["termResults"].toObject();
                         QJsonArray disciplines = termResults["disciplines"].toArray();
+                        //
+                        while (auto *item = subjectsListLayout->takeAt(0)) {
+                            delete item->widget();
+                            delete item;
+                        }
                         for (const QJsonValue &val : disciplines) {
                             QJsonObject item = val.toObject();
                             QString name = item["name"].toString();
 
                             if (item["mark"].isNull()) {
-                                qDebug() <<name << "оцінки з цього предмету ще нема";
+                                addSubjectRowData(name, "");
                             }
                             else {
-                                qDebug()<< name << item["mark"].toDouble();
+                                addSubjectRowData(name, QString::number(item["mark"].toDouble()));
                             }
                         }
 
@@ -391,9 +363,47 @@ void MainWindow::tokenRequest(const QString &token, QDialog *popup, QPushButton 
                 break;
             }
         }
-
-
         reply->deleteLater();
         manager->deleteLater();
     });
+}
+
+void MainWindow::addSubjectRowData(const QString &name, const QString &score) {
+    auto *rowWidget = new QWidget();
+    auto *rowLayout = new QHBoxLayout(rowWidget);
+    rowLayout->setContentsMargins(0,0,0,0);
+
+    auto *subjectsListText = new QLineEdit();
+    subjectsListText->setPlaceholderText("Назва дисципліни");
+
+    subjectsListText->setText(name);
+
+    subjectsListText->setFixedSize(230,30);
+
+    auto *Rating = new QLineEdit(this);
+    Rating->setObjectName("score");
+    Rating->setText(score);
+    QRegularExpression rx(R"(^(100([.,]0{1,2})?|\d{1,2}([.,]\d{1,2})?)$)");
+    Rating->setPlaceholderText("Бал (0-100)");
+    Rating->setValidator(new QRegularExpressionValidator(rx, Rating));
+    Rating->setFixedSize(75, 30);
+
+    auto *DelRowButton = new QPushButton("×");
+    DelRowButton->setFixedSize(22,22);
+    DelRowButton->setCursor(Qt::PointingHandCursor);
+    DelRowButton->setStyleSheet(
+        "QPushButton { background-color: #E5484D; color: black; border: none; border-radius: 4px; font-weight: bold; }"
+        "QPushButton:hover { background-color: #C93B40; }"
+    );
+    connect(DelRowButton, &QPushButton::clicked, rowWidget, [rowWidget]() {
+        rowWidget->deleteLater();
+    });
+
+    rowLayout->addWidget(DelRowButton);
+    rowLayout->addWidget(subjectsListText);
+    rowLayout->addWidget(Rating);
+    rowLayout->setSpacing(12);
+    rowLayout->addStretch();
+
+    subjectsListLayout->addWidget(rowWidget);
 }
