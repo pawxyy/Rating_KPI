@@ -15,6 +15,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonArray>
+#include <QPointer>
 
 
 MainWindow::MainWindow(QWidget *parent) {
@@ -176,7 +177,7 @@ void MainWindow::addExtraRow() {
     extraListLayout -> addWidget(extraListText);
 
     auto *Rating = new QLineEdit(this);
-    Rating->setText("score");
+    Rating->setObjectName("score");
     QRegularExpression rx(R"(^(100([.,]0{1,2})?|\d{1,2}([.,]\d{1,2})?)$)");
     Rating->setPlaceholderText("Бал (0-100)");
     Rating->setValidator(new QRegularExpressionValidator(rx, Rating));
@@ -259,12 +260,19 @@ void MainWindow::calculateRating() {
 }
 
 void MainWindow::openTokenWindow() {
-    auto *popup = new QDialog(this);
-    popup->setWindowTitle("Token");
-    popup->setFixedSize(600,185);
-    popup->setAttribute(Qt::WA_DeleteOnClose);
 
-    auto layout = new QVBoxLayout(popup);
+    if (tokenPopup && tokenPopup->isVisible()) {
+        tokenPopup->raise();
+        tokenPopup->activateWindow();
+        return;
+    }
+
+    tokenPopup = new QDialog(this);
+    tokenPopup->setWindowTitle("Token");
+    tokenPopup->setFixedSize(600,185);
+    tokenPopup->setAttribute(Qt::WA_DeleteOnClose);
+
+    auto layout = new QVBoxLayout(tokenPopup);
     layout->setContentsMargins(20, 25, 20, 20);
     layout->setSpacing(15);
 
@@ -289,7 +297,7 @@ void MainWindow::openTokenWindow() {
     layout->addStretch();
     layout->addWidget(button, 0, Qt::AlignHCenter);
 
-    connect(button, &QPushButton::clicked, popup, [this, popup, token, button, statusLabel]() {
+    connect(button, &QPushButton::clicked, tokenPopup, [this, token, button, statusLabel]() {
         QString text = token->text().trimmed();
         if (text.isEmpty()) {
             statusLabel->setText("Введіть токен");
@@ -297,13 +305,12 @@ void MainWindow::openTokenWindow() {
         }
         button->setEnabled(false);
         statusLabel->setText("Перевірка...");
-        tokenRequest(text, popup, button, statusLabel);
-
+        tokenRequest(text, button, statusLabel);
     });
-    popup->show();
+    tokenPopup->show();
 }
 
-void MainWindow::tokenRequest(const QString &token, QDialog *popup, QPushButton *button, QLabel *statusLabel) {
+void MainWindow::tokenRequest(const QString &token, QPushButton *button, QLabel *statusLabel) {
 
     QString cleanToken = token.trimmed();
     cleanToken.remove(QRegularExpression(R"([^\x21-\x7E])"));
