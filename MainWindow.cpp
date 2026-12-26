@@ -174,7 +174,6 @@ void MainWindow::addExtraRow() {
     auto *extraListText = new QLineEdit();
     extraListText->setPlaceholderText("Активність");
     extraListText->setFixedSize(230,30);
-    extraListLayout -> addWidget(extraListText);
 
     auto *Rating = new QLineEdit(this);
     Rating->setObjectName("score");
@@ -323,7 +322,7 @@ void MainWindow::tokenRequest(const QString &token, QPushButton *button, QLabel 
 
     QNetworkReply *reply = manager->get(request);
 
-    connect(reply, &QNetworkReply::finished, this, [this, reply, manager, cleanToken]() {
+    connect(reply, &QNetworkReply::finished, this, [this, reply, manager, cleanToken, statusLabel, button]() {
         qDebug() << reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
 
         if (reply->error() != QNetworkReply::NoError) {
@@ -334,7 +333,13 @@ void MainWindow::tokenRequest(const QString &token, QPushButton *button, QLabel 
         QList<QByteArray> lines = BArray.split('\n');
         qDebug() << "Token len:" << cleanToken.length() << "Size:" << BArray.size() << "Has termResults:" << BArray.contains("\"termResults\"");
         qDebug() << "Final URL:" << reply->url() << "Has login:" << BArray.contains("login");
-
+        if (reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == 200 && BArray.contains("\"termResults\"")) {
+            tokenPopup->close();
+        }
+        else {
+            statusLabel->setText("Недійсний токен. Повторіть спробу");
+            button->setEnabled(true);
+        }
         for (const QByteArray & line : lines) {
             if (line.contains("\"termResults\""))
             {
@@ -348,11 +353,12 @@ void MainWindow::tokenRequest(const QString &token, QPushButton *button, QLabel 
                         QJsonObject object = document.object();
                         QJsonObject termResults = object["termResults"].toObject();
                         QJsonArray disciplines = termResults["disciplines"].toArray();
-                        //
+
                         while (auto *item = subjectsListLayout->takeAt(0)) {
                             delete item->widget();
                             delete item;
                         }
+
                         for (const QJsonValue &val : disciplines) {
                             QJsonObject item = val.toObject();
                             QString name = item["name"].toString();
