@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 4.4)
-project(Raiting_KPI)
+project(Rating_KPI)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_AUTOMOC ON)
