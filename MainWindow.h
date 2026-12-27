@@ -5,7 +5,7 @@
 #include <QPointer>
 #include <QLabel>
 #include <QPushButton>
-
+#include <QComboBox>
 
 
 class MainWindow: public QWidget {
@@ -25,7 +25,8 @@ private:
     QVBoxLayout *extraListLayout; // ! название доп баллов
     QLabel *Results;
     QPointer<QDialog> tokenPopup;
-
+    QComboBox *semestersComboBox;
+    QString savedToken;
 };
 
 

@@ -16,6 +16,7 @@
 #include <QJsonObject>
 #include <QJsonArray>
 #include <QPointer>
+#include <QComboBox>
 
 
 MainWindow::MainWindow(QWidget *parent) {
@@ -112,7 +113,7 @@ MainWindow::MainWindow(QWidget *parent) {
 
     add_sub->setCursor(Qt::PointingHandCursor);
 
-    // скрол
+
     QScrollArea *subjectsScroll = new QScrollArea();
     subjectsScroll->setWidgetResizable(true);
 
@@ -122,8 +123,7 @@ MainWindow::MainWindow(QWidget *parent) {
     subjectsScroll->setWidget(subjectsContainer);
     subjectsScroll->setMaximumHeight(400);
     columnsLayouts->addWidget(subjectsScroll, 1);
-    ///
-    ///
+
     QScrollArea *extraScroll = new QScrollArea();
     extraScroll->setWidgetResizable(true);
     QWidget *extraContainer = new QWidget();
@@ -133,12 +133,63 @@ MainWindow::MainWindow(QWidget *parent) {
     extraScroll->setMaximumHeight(350);
     columnsLayouts->addWidget(extraScroll, 1);
 
+    semestersComboBox = new QComboBox();
+    semestersComboBox->setFixedSize(200,60);
+    semestersComboBox->setEditable(true);
+    semestersComboBox->lineEdit()->setReadOnly(true);
+    semestersComboBox->lineEdit()->setAlignment(Qt::AlignCenter);
+    semestersComboBox->setStyleSheet(
+    "QComboBox {"
+    "    background-color: #FFFFFF;"
+    "    color: black;"
+    "    border: 2px solid #D4D4D8;"
+    "    border-radius: 12px;"
+    "    font-size: 16px;"
+    "    font-weight: bold;"
+    "    padding-left: 24px;"
+    "    padding-right: 12px;"
+    "}"
+    "QComboBox:hover {"
+    "    border-color: #14B8A6;"
+    "}"
+    "QComboBox QLineEdit {"
+    "    border: none;"
+    "    background: transparent;"
+    "}"
+    "QComboBox::drop-down {"
+    "    subcontrol-origin: padding;"
+    "    subcontrol-position: top right;"
+    "    width: 32px;"
+    "    border: none;"
+    "    background: transparent;"
+    "}"
+    "QComboBox::down-arrow {"
+    "    width: 0;"
+    "    height: 0;"
+    "    border-left: 5px solid transparent;"
+    "    border-right: 5px solid transparent;"
+    "    border-top: 6px solid #18181B;"
+    "    margin-right: 8px;"
+    "}"
+    "QComboBox QAbstractItemView {"
+    "    background-color: #FFFFFF;"
+    "    border: 2px solid #D4D4D8;"
+    "    border-radius: 8px;"
+    "    outline: 0;"
+    "    selection-background-color: #14B8A6;"
+    "    selection-color: black;"
+    "    font-size: 15px;"
+    "    font-weight: bold;"
+    "    padding: 4px;"
+    "}"
+);
+
     headerLayout->addWidget(title);
     headerLayout->addWidget(title_sub);
 
-    bottomRow->setSpacing(0);
     bottomRow->addStretch();
-    bottomRow->addSpacing(200+12);
+    bottomRow->addWidget(semestersComboBox);
+    bottomRow->addSpacing(12);
     bottomRow->addWidget(calcBut);
     bottomRow->addSpacing(12);
     bottomRow->addWidget(tokenButton);
@@ -334,8 +385,9 @@ void MainWindow::tokenRequest(const QString &token, QPushButton *button, QLabel 
         QList<QByteArray> lines = BArray.split('\n');
         qDebug() << "Token len:" << cleanToken.length() << "Size:" << BArray.size() << "Has termResults:" << BArray.contains("\"termResults\"");
         qDebug() << "Final URL:" << reply->url() << "Has login:" << BArray.contains("login");
-        if (reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == 200 && BArray.contains("\"termResults\"")) {
+        if (reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == 200 && BArray.contains("\"termResults\"") && tokenPopup) {
             tokenPopup->close();
+            savedToken = cleanToken;
         }
         else {
             statusLabel->setText("Недійсний токен. Повторіть спробу");
@@ -353,6 +405,7 @@ void MainWindow::tokenRequest(const QString &token, QPushButton *button, QLabel 
                     if (document.isObject()) {
                         QJsonObject object = document.object();
                         QJsonObject termResults = object["termResults"].toObject();
+                        QJsonArray semesters = object["semesters"].toArray();
                         QJsonArray disciplines = termResults["disciplines"].toArray();
 
                         while (auto *item = subjectsListLayout->takeAt(0)) {
@@ -370,6 +423,14 @@ void MainWindow::tokenRequest(const QString &token, QPushButton *button, QLabel 
                             else {
                                 addSubjectRowData(name, QString::number(item["mark"].toDouble()));
                             }
+                        }
+                        semestersComboBox->blockSignals(true);
+                        semestersComboBox->clear();
+                        semestersComboBox->blockSignals(false);
+
+                        for (const QJsonValue &val : semesters) {
+                            int sem = val.toInt();
+                            semestersComboBox->addItem("Семестр " + QString::number(sem), sem);
                         }
 
                     }
