@@ -278,6 +278,7 @@ void MainWindow::openTokenWindow() {
     auto *token = new QLineEdit();
     token->setPlaceholderText("Вставте сюди токен з сайту");
     token->setFixedSize(500,40);
+    token->setEchoMode(QLineEdit::Password);
 
     auto *button = new QPushButton("Завантажити");
     button->setFixedSize(160,40);
