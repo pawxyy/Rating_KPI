@@ -9,10 +9,7 @@
 #include <QRegularExpression>
 #include <QRegularExpressionValidator>
 #include <QDialog>
-#include <QNetworkAccessManager>
-#include <QNetworkRequest>
 #include <QNetworkReply>
-#include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonArray>
 #include <QPointer>
@@ -209,6 +206,11 @@ MainWindow::MainWindow(QWidget *parent) {
     connect(add_sub, &QPushButton::clicked, this, &MainWindow::addExtraRow);
     connect(calcBut, &QPushButton::clicked, this, &MainWindow::calculateRating);
     connect(tokenButton, &QPushButton::clicked, this, &MainWindow::openTokenWindow);
+    connect(semestersComboBox, &QComboBox::currentIndexChanged, this, [this]{
+        QString semID = semestersComboBox->currentData().toString();
+        if (!savedToken.isEmpty())
+            tokenRequest(savedToken, semID, nullptr, nullptr);
+    });
     mainLayout->addLayout(column);
 }
 
@@ -356,25 +358,33 @@ void MainWindow::openTokenWindow() {
         }
         button->setEnabled(false);
         statusLabel->setText("Перевірка...");
-        tokenRequest(text, button, statusLabel);
+        tokenRequest(text, "", button, statusLabel);
     });
     tokenPopup->show();
 }
 
-void MainWindow::tokenRequest(const QString &token, QPushButton *button, QLabel *statusLabel) {
+void MainWindow::tokenRequest(const QString &token, QString semesterID, QPushButton *button, QLabel *statusLabel){
 
     QString cleanToken = token.trimmed();
     cleanToken.remove(QRegularExpression(R"([^\x21-\x7E])"));
-
+    QString url = "https://ecampus.kpi.ua/en/module/vedomoststud?_rsc";
+    if (!semesterID.isEmpty()) {
+        url += "&semesterId=" + semesterID;
+    }
+    QNetworkRequest request{QUrl(url)};
     auto *manager = new QNetworkAccessManager(this);
-    QNetworkRequest request{QUrl("https://ecampus.kpi.ua/en/module/vedomoststud?_rsc")};
     request.setRawHeader("RSC", "1");
     request.setRawHeader("Cookie", cleanToken.toLatin1());
     request.setRawHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:134.0) Gecko/20100101 Firefox/134.0");
 
     QNetworkReply *reply = manager->get(request);
 
-    connect(reply, &QNetworkReply::finished, this, [this, reply, manager, cleanToken, statusLabel, button]() {
+    QPointer<QLabel> safeStatus = statusLabel;
+    QPointer<QPushButton> safeButton = button;
+
+    bool isFromPopup = (button != nullptr);
+
+    connect(reply, &QNetworkReply::finished, this, [this, reply, manager, cleanToken, safeStatus, safeButton, isFromPopup]() {
         qDebug() << reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
 
         if (reply->error() != QNetworkReply::NoError) {
@@ -385,13 +395,16 @@ void MainWindow::tokenRequest(const QString &token, QPushButton *button, QLabel 
         QList<QByteArray> lines = BArray.split('\n');
         qDebug() << "Token len:" << cleanToken.length() << "Size:" << BArray.size() << "Has termResults:" << BArray.contains("\"termResults\"");
         qDebug() << "Final URL:" << reply->url() << "Has login:" << BArray.contains("login");
-        if (reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == 200 && BArray.contains("\"termResults\"") && tokenPopup) {
-            tokenPopup->close();
+        if (reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == 200 && BArray.contains("\"termResults\"")) {
             savedToken = cleanToken;
+            if (tokenPopup)
+                tokenPopup->close();
         }
         else {
-            statusLabel->setText("Недійсний токен. Повторіть спробу");
-            button->setEnabled(true);
+            if (safeStatus)
+                safeStatus->setText("Недійсний токен. Повторіть спробу");
+            if (safeButton)
+                safeButton->setEnabled(true);
         }
         for (const QByteArray & line : lines) {
             if (line.contains("\"termResults\""))
@@ -424,13 +437,17 @@ void MainWindow::tokenRequest(const QString &token, QPushButton *button, QLabel 
                                 addSubjectRowData(name, QString::number(item["mark"].toDouble()));
                             }
                         }
-                        semestersComboBox->blockSignals(true);
-                        semestersComboBox->clear();
-                        semestersComboBox->blockSignals(false);
+                        if (isFromPopup){
+                            semestersComboBox->blockSignals(true);
+                            semestersComboBox->clear();
 
-                        for (const QJsonValue &val : semesters) {
-                            int sem = val.toInt();
-                            semestersComboBox->addItem("Семестр " + QString::number(sem), sem);
+                            semestersComboBox->addItem("Усі семестри", "");
+
+                            for (const QJsonValue &val : semesters) {
+                                int sem = val.toInt();
+                                semestersComboBox->addItem("Семестр " + QString::number(sem), sem);
+                            }
+                            semestersComboBox->blockSignals(false);
                         }
 
                     }
@@ -452,6 +469,7 @@ void MainWindow::addSubjectRowData(const QString &name, const QString &score) {
     subjectsListText->setPlaceholderText("Назва дисципліни");
 
     subjectsListText->setText(name);
+    subjectsListText->setCursorPosition(0);
 
     subjectsListText->setFixedSize(230,30);
 
