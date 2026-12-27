@@ -21,8 +21,8 @@ private:
     void openTokenWindow();
     void tokenRequest(const QString &token, QString semesterID, QPushButton *button, QLabel *statusLabel);
     void addSubjectRowData(const QString &name, const QString &score);
-    QVBoxLayout *subjectsListLayout; // ? предмет
-    QVBoxLayout *extraListLayout; // ! название доп баллов
+    QVBoxLayout *subjectsListLayout;
+    QVBoxLayout *extraListLayout;
     QLabel *Results;
     QPointer<QDialog> tokenPopup;
     QComboBox *semestersComboBox;
