@@ -22,6 +22,10 @@ target_link_libraries(Rating_KPI
         Qt::Network
 )
 
+set_target_properties(Rating_KPI PROPERTIES
+        WIN32_EXECUTABLE TRUE
+)
+
 if (WIN32)
     find_program(WINDEPLOYQT_EXECUTABLE windeployqt HINTS "C:/msys64/ucrt64/bin")
     if (WINDEPLOYQT_EXECUTABLE)
